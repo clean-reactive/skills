@@ -17,6 +17,9 @@ Clean Architecture implemented for reactive (observer-pattern) client apps:
 SPAs and mobile apps. The diagram shows units - responsibilities - not files
 or folders.
 
+For a React project, also read `references/react.md`. It maps the units onto
+React + Redux Toolkit and lists the conventions to follow.
+
 ## Units
 
 | Unit | Responsible for |
