@@ -41,19 +41,13 @@ The planned skills for building a feature, stage by stage. Only
 
 ### Stage review
 
-Work is accepted by stage. A stage closes when its gate holds, static checks pass
-(types, linting, dependency rules) and an AI-assisted review of its signals has
-been done. A signal isn't a rejection by itself: it marks a place the reviewer
-has to look at and decide.
-
-Once all stages are closed, a final review covers the whole feature: whether it
-matches the architecture, and whether it causes generalization drift -
-duplicated units or logic that can be shared.
-
-Closing follows the open-closed principle: the parts the next stages build on
-are closed for modification and stay open for extension. If a later stage needs
-a closed part modified, the change goes back to the stage that owns it, and that
-stage is reviewed again. A reopened stage is itself a review signal.
+- A stage closes when its gate holds, static checks pass (types, linting,
+  dependency rules) and an AI-assisted review has looked at its signals. A signal
+  is a place to look at, not a rejection.
+- A closed stage is open for extension, closed for modification. Modifying it
+  reopens it, which is a signal too.
+- The final review checks the whole feature for architecture fit and
+  generalization drift: duplicated units or logic that can be shared.
 
 | Stage | Gate | Basic review signals | Closed for modification | Open for extension |
 | --- | --- | --- | --- | --- |
