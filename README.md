@@ -9,6 +9,10 @@ framework- and language-agnostic.
 - [clean-reactive-architecture](./clean-reactive-architecture/SKILL.md) - the
   units, their responsibilities, allowed dependencies, boundaries, the
   read/write flow, composition roots and inlined units.
+- [clean-reactive-architecture-review](./clean-reactive-architecture-review/SKILL.md) -
+  an architecture-only review of a PR, branch or path against that skill.
+  Reports structural violations only, no bugs, UX or style. Needs
+  `clean-reactive-architecture` installed too.
 
 ## Install
 
