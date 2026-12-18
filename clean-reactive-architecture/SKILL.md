@@ -1,118 +1,101 @@
 ---
 name: clean-reactive-architecture
 description: >
-  Essentials of Clean Reactive Architecture: units (user interface, presenter,
-  controller, use case, selector, transaction, effect, entities, gateway,
-  external resource), their allowed dependencies, the read/write paths and
-  composition roots. Use whenever designing, implementing, refactoring or
-  reviewing a feature in a Clean Reactive codebase, whenever the user mentions
-  presenters, controllers, use cases, selectors, transactions, effects,
-  gateways, repositories or entities, or asks where a piece of logic belongs -
-  even if they don't say "architecture".
+  Clean Reactive Architecture for reactive (observer pattern) client apps: its
+  units (user interface, presenter, controller, use case, selector, transaction,
+  effect, entities, gateway, external resource), allowed dependencies,
+  boundaries, the read/write flow and composition roots.  Framework- and
+  language-agnostic. Use whenever assessing whether a reactive client codebase
+  or feature (web, mobile, desktop) is built well: reviewing code or a design,
+  auditing a feature, deciding which unit a piece of logic or state belongs to,
+  or checking whether a dependency is allowed - even if the user doesn't say
+  "architecture".
 ---
 
 # Clean Reactive Architecture
 
-Clean Architecture implemented for reactive (observer-pattern) client apps:
-SPAs and mobile apps. The diagram shows units - responsibilities - not files
-or folders.
+The architecture is a set of **units**, each with one responsibility, and the
+dependencies allowed between them. A dependency that isn't listed isn't allowed.
 
-For a React project, also read `references/react.md`. It maps the units onto
-React + Redux Toolkit and lists the conventions to follow.
+Units are runtime responsibilities, not files or folders. A unit keeps its
+responsibility even when its code is inlined in another function or class.  Map
+each unit onto whatever the stack offers (component, hook, class, function,
+store, provider) and judge the result by responsibilities and dependencies, not
+by naming or folder layout.
 
 ## Units
 
-| Unit | Responsible for |
+| Unit | Responsibility |
 | --- | --- |
-| `user interface` | Displays what the presenter prepared, captures input and hands it to the controller. |
-| `presenter` | Converts entity data into the shape the UI needs (ViewModels). Read only. |
-| `controller` | Converts UI input into a use case call. |
-| `use case interactor` | Orchestrates one user goal: calls effects/gateways, applies transactions. Owns concurrency (cancel, drop, wait, rollback). |
+| `user interface` | Displays what the presenter prepared; captures user input and passes it to the controller. |
+| `presenter` | Converts entity data into the format most convenient for the user interface. |
+| `controller` | Converts user interface input into the format most convenient for use cases and entities. |
+| `use case` | Orchestrates the flow of data to entities and directs them to apply their rules to reach a user's goal. |
 | `selector` | Derives values or aggregates from entities without modifying them. |
 | `transaction` | Moves entities from one valid state to another, keeping business rules. |
-| `effect` | Manages I/O flows to, from and across gateways (sequential, parallel), derives data from them. Optional. |
-| `entities` | Holds enterprise and application business data and rules (e.g. `idle/loading/error`, session, route, form, selection state). |
-| `gateway` | Implements `gateway<I>`. Translates to and from the external resource. |
-| `external resource` | Servers, storage, devices, libraries with an API. |
+| `effect` | Manages I/O flows to, from and across gateways (sequential, parallel) and derives data from them. |
+| `entities` | Hold business data and the rules that keep it valid. |
+| `gateway` | Encapsulates access to an external resource. |
+| `external resource` | Anything outside the app with an API: services, databases, storage, devices, libraries. |
 
-`selector`, `transaction` and `effect` are units that share logic between the
-units that depend on them. Selectors are shared by presenters, use cases,
-transactions and effects. Transactions and effects are shared by use cases.
+`<I>` marks a contract: `presenter<I>`, `controller<I>`, `gateway<I>`. The
+consuming unit owns it and the implementation conforms: the user interface
+declares `presenter<I>` and `controller<I>`, the use case declares `gateway<I>`.
 
-## Concepts behind the units
+## Entities
 
-- **Enterprise business rules and data**: would exist even if the application
-  didn't. They are independent of any specific application.
-- **Enterprise business entity**: encapsulates enterprise business rules and
-  data.
-- **Application business rules and data**: specific to the application's
-  functionality. They don't exist outside of it.
-- **Application business entity**: encapsulates application business rules and
-  data. It is persistent, observable state with its own validity rules and a
-  lifetime longer than any single use case call. It is state with rules, not
-  orchestration logic, so it belongs in `entities`, not in a use case.
-  Examples:
-  - operation state: `idle` / `loading` / `error`
-  - initialization state: `uninitialized` / `initializing` / `ready`
-  - session state: `authenticated` / `refreshing` / `expired`
-  - route state
-  - form state: values, dirty flags, validation, submission
-  - connectivity state
-  - selection state
+Entities hold two kinds of business data and rules:
 
-  Framework or library state, such as the router or a toast library, is an
-  application business entity and the source of truth. Don't duplicate it.
-- **State**: the data of entities at a given point in time.
-- **Valid state**: one of a finite number of states that the enterprise and
-  application rules allow. For example, `idle` can't carry an error message,
-  and `error` can't move to `loading` without an explicit retry. Transactions
-  move entities only between valid states.
+- **Enterprise** - would exist even without the application (orders, users,
+  prices).
+- **Application** - exist only because of this application: persistent,
+  observable state with its own validity rules, outliving any single use case
+  call. Examples:
+  - operation state - `idle` / `loading` / `error`, per operation
+  - initialization state - `uninitialized` / `initializing` / `ready`
+  - session state - `authenticated` / `refreshing` / `expired`
+  - route state - current route, parameters, back stack
+  - form state - values, dirty flags, validation, submission lifecycle
+  - connectivity state - `online` / `offline` / `metered`
+  - selection state - selected items, expansion flags, focus
 
-`<I>` is a contract declared by the unit that **uses** it, not by the one that
-implements it: the UI declares `presenter<I>` and `controller<I>`, the use case
-(or effect) declares `gateway<I>`. A type of a value is enough; it need not be
-a language `interface`.
-
-Boundaries surround the `user interface`, the `entities`, and the `gateway` +
-`external resource`. Data crosses them only as primitives or plain data
-structures (DTOs, plain objects).
+**State** is the entities' data at a point in time. A **valid state** is one
+of a finite set the rules allow - e.g. `idle` carries no error message, and
+`error` reaches `loading` only through an explicit retry. Presenters read this
+state; use cases transition it.
 
 ## Dependencies
 
-The diagram is the specification. A dependency not on it is not allowed.
+Boundaries surround the `user interface`, the `entities`, and the `gateway` +
+`external resource`. Only primitives or plain data structures (DTOs, plain
+objects) cross a boundary.
 
 ```mermaid
 graph TD
-
 subgraph B1["Boundary"]
   G["Gateway"]
   ER["External Resource"]
 end
-
 subgraph B2["Boundary"]
   UI["User Interface"]
 end
-
 subgraph B3["Boundary"]
   E["Entities"]
 end
-
 P["Presenter"]
 C["Controller"]
 PI["Presenter < I >"]
 CI["Controller < I >"]
 GI["Gateway < I >"]
-UC["Use Case Interactor"]
+UC["Use Case"]
 SE["Selector"]
 TR["Transaction"]
 EF["Effect"]
 
-%% implementation relation
 P -. implements .-> PI
 C -. implements .-> CI
 G -. implements .-> GI
 
-%% dependency relation
 UI -- depends --> PI
 UI -- depends --> CI
 C -- depends --> UC
@@ -127,49 +110,112 @@ EF -- depends --> E
 EF -- depends --> GI
 TR -- depends --> SE
 TR -- depends --> E
+SE -- depends --> SE
+TR -- depends --> TR
+EF -- depends --> EF
 GI -- depends --> E
 G -- depends --> ER
-
-classDef boundary fill:none,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5;
-class B1,B2,B3 boundary;
 ```
 
-What this rules out, and why:
+The same as a list:
 
-- `presenter` never calls a use case, effect or gateway. The read path has no
-  side effects, so display changes can't change business decisions.
-- `controller` never reads presenter properties. When it needs current state,
-  it reads it through the same selectors the presenter uses, or directly from
-  entities. A decision on the write path is never made from data prepared for
-  display.
+```text
+user interface -> presenter<I>, controller<I>
+presenter      -> selector (or entities)       implements presenter<I>
+controller     -> use case                     implements controller<I>
+use case       -> selector, effect, transaction, entities, gateway<I>
+selector       -> selector, entities
+transaction    -> transaction, selector, entities
+effect         -> effect, selector, entities, gateway<I>
+gateway<I>     -> entities
+gateway        -> external resource            implements gateway<I>
+```
 
-## Two paths
+What follows from it:
 
-- **Write path:** `user interface` → `controller` → `use case` →
-  (`effect` → `gateway`) → `transaction` → `entities`.
-- **Read path:** `entities` → `selector` → `presenter` → `user interface`.
+- The user interface knows only `presenter<I>` and `controller<I>`.
+- The presenter only reads. It has no path to a use case, transaction, effect
+  or gateway.
+- The controller only hands input to a use case. It has no path to the
+  presenter.
+- The use case knows `gateway<I>`, never a concrete gateway or external
+  resource.
+- Selectors never modify entities.
+- `gateway<I>` speaks in entity types, so external formats stay inside the
+  gateway.
 
-They meet only at the entities. No unit between the UI and the entities sits on
-both paths. The UI observes the entities. Nothing pushes values to the screen.
-Fetching data to fill entities is a write path (use case + gateway), even if it
-is "only a read".
+Units of the same kind:
 
-## Related concepts
+- `selector`, `transaction`, `effect` may depend on others of their kind.
+- `use case`, `presenter`, `controller`, `gateway`, `external resource` may
+  not. Shared logic moves into a selector, transaction or effect.
 
-- **ViewModel**: the plain value each presenter property returns. It has no
-  behavior or identity.
-- **Repository**: a composite of `gateway` + `entities` in code. It implements
-  a `gateway<I>` the consumer declared and never defines that contract itself.
-  It may hide caching and invalidation. If it loads data when read, rely on
-  that. If not, start the load explicitly from a controller/use case (e.g. on
-  mount).
-- **Driver**: anything that drives the core through a controller, observes it
-  through a presenter, or both: the UI, a test harness, a deep link, a
-  WebSocket listener. Each driver has its own controllers/presenters. The core
-  (use cases, entities, `gateway<I>`) is shared. Reactions (state change → use
-  case) are a driver's job.
-- **Composition root**: fractal. `main` is the bootstrap root, each component
-  is the root of its own units. A unit lives with the composition that owns it.
-  To share an entity or extend its lifetime, lift it to a higher root.
-- **Errors**: behind `gateway<I>` the core sees only core error types. The use
-  case turns them into transactions (error state, toast state).
+## Flow
+
+```text
+write: user interface -> controller -> use case -> (effect -> gateway) -> transaction -> entities
+read:  entities -> selector -> presenter -> user interface
+```
+
+The two paths meet only at the entities. No unit between the user interface and
+the entities sits on both, so the flow never crosses or reverses, and no write
+decision is ever made from data prepared for display.
+
+## Composition root
+
+A composition root assembles units and wires them along the allowed
+dependencies. It applies recursively:
+
+```text
+main                 bootstrap composition root
+└── App              component composition root
+    └── Orders       component composition root
+        └── Order    component composition root
+```
+
+- **Bootstrap root** assembles app-wide dependencies, connects the app to the
+  host lifecycle and activates the root component(s).
+- **Component root** wires that component's units, including its user
+  interface. Units are created locally or supplied as dependencies.
+- A component declares the inputs and dependencies it needs; a parent or a
+  test harness activates it by supplying them.
+- Composition is a responsibility, not a unit. Passing supplied presenter
+  values and controller callbacks to a user interface is composition too.
+- Units several components share are owned higher up
+
+## Inlined units
+
+A unit doesn't need its own file, function or class. Its code may be inlined
+in another unit or in a composition root, e.g. one component that holds every
+unit of a feature:
+
+```text
+OrdersScreen                                         composition root
+  rows        = selectOrders(state).map(toRow)       presenter
+  onDelete    = (event) => deleteOrder(event.id)     controller
+  deleteOrder = (id) => removeOrder(id) then update  use case
+  removeOrder = (id) => http.delete(`/orders/${id}`) gateway
+  render rows, call onDelete on click                user interface
+```
+
+- An inlined unit is still that unit: its responsibility and its allowed
+  dependencies stay the same. An inline event handler is a controller, so it
+  still may not read presenter values.
+- `<I>` contracts may stay implicit: the shape of the values and callbacks the
+  user interface uses is `presenter<I>` and `controller<I>`.
+
+## Related shapes
+
+- **ViewModel** - the plain value a presenter property returns: no behavior,
+  lifecycle or identity. Each presenter property returns its own ViewModel,
+  primitive (`userName: string`) or structured (`books: BookItem[]`).
+- **Repository** - not a unit but a composite of `gateway` + `entities`: one
+  implementation that satisfies `gateway<I>` and holds the entities it serves.
+  It may carry the `gateway<I>` declaration, but the contract is defined by
+  its consumer, never by the repository.
+- **Driver** - anything that exercises the core through a controller, observes
+  it through a presenter, or both: the user interface, a test harness, a
+  notification, a deep link, a socket listener. Each driver has its own
+  controllers and presenters; the shared core is use cases, entities and
+  `gateway<I>`. A socket can be both a driver (inbound, via a controller) and an
+  external resource (outbound, via a gateway).
