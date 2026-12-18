@@ -24,7 +24,7 @@ The planned skills for building a feature, stage by stage. Only
 | All | `clean-reactive-architecture` | Holds the rules every other skill relies on |
 | 1. Upfront | `create-scenarios` | Turns the BDD story into scenarios |
 | 2. View | `compose-layout` [^1] | Turns the design into one big static component, following the top-down methodology |
-| 2. View | `create-view-contracts` | Extracts one `presenter<I>` and one `controller<I>` for the whole layout, writes the view scenarios (UI completeness), wires the `When` and `Then` steps of the story scenarios |
+| 2. View | `create-view-contracts` | Extracts one `presenter<I>` and one `controller<I>` for the whole layout, wires the `When` and `Then` steps of the story scenarios |
 | 2. View | `split-view` | Splits the component and its contracts into smaller ones, based on the contracts and the layout |
 | 2. View | `create-preview` | Previews every state, per user interface and composed |
 | 3. Core | `create-entities` | Defines entities, their valid states and where each one lives, wires the `Given` steps |
@@ -41,9 +41,10 @@ The planned skills for building a feature, stage by stage. Only
 
 ### Stage review
 
-Work is accepted by stage. A stage closes when its gate holds, static type checks
-pass and an AI-assisted review of its signals has been done. A signal isn't a
-rejection by itself: it marks a place the reviewer has to look at and decide.
+Work is accepted by stage. A stage closes when its gate holds, static checks pass
+(types, linting, dependency rules) and an AI-assisted review of its signals has
+been done. A signal isn't a rejection by itself: it marks a place the reviewer
+has to look at and decide.
 
 Once all stages are closed, a final review covers the whole feature: whether it
 matches the architecture, and whether it causes generalization drift -
@@ -57,7 +58,7 @@ stage is reviewed again. A reopened stage is itself a review signal.
 | Stage | Gate | Review signals | Closed for modification | Open for extension |
 | --- | --- | --- | --- | --- |
 | 1. Upfront | Every rule in the story has at least one scenario | Steps mention buttons, endpoints or fields<br>A scenario covers something the story doesn't say | Story scenarios | New scenarios |
-| 2. View | The user interface matches the designs, checked on the previews (e.g. Storybook) of the changed components<br>The user interface, including its variants, is complete against the user stories<br>The stage's scenarios pass (UI completeness, run as component tests) | Views bind to anything other than the presenter and controller, or contain logic<br>Contracts contain unused values or backend names<br>A thick `presenter<I>` is left after the split<br>A preview needs a store or network | Markup, `presenter<I>`, `controller<I>`, view scenarios | Composing into other screens, other implementations of `presenter<I>` and `controller<I>` |
+| 2. View | The user interface matches the designs, checked on the previews (e.g. Storybook) of the changed components<br>The user interface, including its variants, is complete against the user stories | Views bind to anything other than the presenter and controller, or contain logic<br>Contracts contain unused values or backend names<br>A thick `presenter<I>` is left after the split<br>A preview needs a store or network | Markup, `presenter<I>`, `controller<I>` | Composing into other screens, other implementations of `presenter<I>` and `controller<I>` |
 | 3. Core | The story scenarios pass end to end through the closed user interface, with entities supplied through `gateway<I>` (feature completeness) | An architecture rule is broken<br>A closed part of an earlier stage was modified<br>A driver was added<br>A small feature changed many existing units (modular continuity)<br>`gateway<I>` has methods no use case calls<br>An extracted unit is a one-liner with a single caller | Entities, `gateway<I>` | Other implementations of `gateway<I>`, new presenters and use cases on the same entities |
 | 4. Integration | Integration tests pass for minimal, maximal and failed responses<br>`gateway<I>` and the entities trace to the API schema (e.g. OpenAPI), gaps are reported<br>The story scenarios still pass unchanged | A closed part of an earlier stage was modified<br>Backend types or raw errors get past the gateway<br>The declared backend contract differs from the schema<br>A cast or an ignored type error in the mapping | - | - |
 | Final review | All stages are closed<br>All scenarios and integration tests pass | An architecture rule is broken anywhere in the feature<br>A stage was reopened<br>Duplicated units<br>Duplicated logic that can be shared | - | - |
@@ -87,7 +88,7 @@ starts agents, runs the gates, closes stages and stops for human decisions.
 | Orchestrator | The `build-feature` skill in the main session, where the human is | Order of the stages, gates, closing and reopening, human decisions |
 | Worker | An agent started fresh for each stage | Does the stage with the stage's skills |
 | Reviewer | A separate read-only agent, never the worker | Checks the review signals, reports what it finds |
-| Gate | Project commands, no AI | Scenarios, integration tests, static type checks |
+| Gate | Project commands, no AI | Scenarios, integration tests, static checks |
 | Human | - | Approves scenarios and entities, decides what the orchestrator can't |
 
 A gate point that no command can check, such as matching the designs, goes to
@@ -168,9 +169,9 @@ The reviewer decides between three answers:
    computed in the presenter.
 2. **The earlier stage was incomplete.** The story needs an error message and the
    view has no place for it. The view stage is reopened: the message, its contract
-   value, its preview and its view scenario are added, preferably in a PR of their
-   own. The stage closes again through its own gate and review, the gates of the
-   later stages run again, and core continues.
+   value and its preview are added, preferably in a PR of their own. The stage
+   closes again through its own gate and review, the gates of the later stages run
+   again, and core continues.
 3. **The change is harmless**, such as a missing test id. It is accepted, with the
    reason in the process record.
 
