@@ -55,7 +55,7 @@ are closed for modification and stay open for extension. If a later stage needs
 a closed part modified, the change goes back to the stage that owns it, and that
 stage is reviewed again. A reopened stage is itself a review signal.
 
-| Stage | Gate | Review signals | Closed for modification | Open for extension |
+| Stage | Gate | Basic review signals | Closed for modification | Open for extension |
 | --- | --- | --- | --- | --- |
 | 1. Upfront | Every rule in the story has at least one scenario | Steps mention buttons, endpoints or fields<br>A scenario covers something the story doesn't say | Story scenarios | New scenarios |
 | 2. View | The user interface matches the designs, checked on the previews (e.g. Storybook) of the changed components<br>The user interface, including its variants, is complete against the user stories | Views bind to anything other than the presenter and controller, or contain logic<br>Contracts contain unused values or backend names<br>A thick `presenter<I>` is left after the split<br>A preview needs a store or network | Markup, `presenter<I>`, `controller<I>` | Composing into other screens, other implementations of `presenter<I>` and `controller<I>` |
