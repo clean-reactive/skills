@@ -64,6 +64,20 @@ of a finite set the rules allow - e.g. `idle` carries no error message, and
 `error` reaches `loading` only through an explicit retry. Presenters read this
 state; use cases transition it.
 
+### Source of truth
+
+Entities are the source of truth (SOT) for the state the app shows and acts
+on.
+
+- Each piece of state has exactly one owning entity. Other units read it or
+  change it through that entity; none keeps a copy.
+- Derived values aren't stored; selectors compute them from the SOT.
+- State owned by a framework or library - router (route state), server-cache
+  library (fetched data and its operation state), form or toast library - is
+  an entity and the SOT. It isn't mirrored into another entity.
+- A repository is the SOT for the entities it holds. It may hide caching,
+  refresh and invalidation; readers take its value as current.
+
 ## Dependencies
 
 Boundaries surround the `user interface`, the `entities`, and the `gateway` +
