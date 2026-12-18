@@ -32,6 +32,11 @@ The review is read-only. Don't run code or tests, and don't change files.
 - application state kept outside entities, or entities that can reach an
   invalid state
 - units wired or owned at the wrong composition root
+- an extracted unit with no responsibility of its own: it only forwards one
+  call to another unit (with at most a guard or argument lookup) and has a
+  single caller. E.g. an effect that reads an id and calls one gateway
+  method is not an I/O flow; that call belongs inlined in its caller. Name
+  the caller it belongs in.
 
 ## Leave out
 
