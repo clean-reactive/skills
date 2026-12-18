@@ -14,7 +14,7 @@ framework- and language-agnostic.
   Reports structural violations only, no bugs, UX or style. Needs
   `clean-reactive-architecture` installed too.
 
-## Development process
+## Development process (planned)
 
 The planned skills for building a feature, stage by stage. Only
 `clean-reactive-architecture` exists so far; the others are not written yet.
