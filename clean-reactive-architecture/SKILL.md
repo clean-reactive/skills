@@ -215,6 +215,10 @@ OrdersScreen                                         composition root
 - An inlined unit is still that unit: its responsibility and its allowed
   dependencies stay the same. An inline event handler is a controller, so it
   still may not read presenter values.
+- One function may hold several inlined units; each line still belongs to one
+  unit and follows that unit's dependencies. An event handler that has no
+  input to convert is a pass-through controller around an inlined use case:
+  its calls to transactions, effects and entities are use case dependencies.
 - `<I>` contracts may stay implicit: the shape of the values and callbacks the
   user interface uses is `presenter<I>` and `controller<I>`.
 

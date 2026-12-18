@@ -44,6 +44,9 @@ review.
 On their own these aren't findings:
 
 - inlined units, or a mix of inlined and extracted units
+- several units inlined in one function. Attribute each line to its unit
+  first, then check that unit's dependencies: an event handler whose body is
+  an inlined use case may call transactions, effects and entities
 - missing units the feature doesn't need
 - implicit `<I>` contracts
 - units built on framework or library primitives
