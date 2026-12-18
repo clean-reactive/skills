@@ -118,6 +118,7 @@ UC -- depends --> SE
 UC -- depends --> EF
 UC -- depends --> TR
 UC -- depends --> E
+UC -- depends --> GI
 SE -- depends --> E
 EF -- depends --> SE
 EF -- depends --> E
