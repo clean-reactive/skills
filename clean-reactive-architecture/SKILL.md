@@ -1,14 +1,14 @@
 ---
 name: clean-reactive-architecture
 description: >
-  Clean Reactive Architecture for reactive (observer pattern) client apps: its
-  units (user interface, presenter, controller, use case, selector, transaction,
-  effect, entities, gateway, external resource), allowed dependencies,
-  boundaries, the read/write flow and composition roots. Framework- and
-  language-agnostic. Use whenever building, changing, reviewing or assessing a
-  reactive client codebase or feature (web, mobile, desktop): deciding which unit
-  a piece of logic or state belongs to, where state lives, or whether a
-  dependency is allowed - even if the user doesn't say "architecture".
+  The rules of Clean Reactive Architecture for reactive client apps (web, mobile,
+  desktop) in any framework or language: units (user interface, presenter,
+  controller, use case, selector, transaction, effect, entities, gateway, external
+  resource), allowed dependencies, entities as the source of truth, the read/write
+  flow, composition roots and inlined units. Use whenever writing, changing,
+  refactoring or reviewing code in such an app: adding a screen, component, form,
+  store or API call, deciding where state or logic belongs, or checking whether a
+  dependency is allowed - even if the user doesn't mention architecture.
 ---
 
 # Clean Reactive Architecture
