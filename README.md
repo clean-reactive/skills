@@ -49,8 +49,7 @@ The skills of each pipeline, in order:
 A project can extend a pipeline with the skills it needs. For example, the View
 pipeline can get design system, ARIA or animation skills after `compose-layout`.
 
-[^1]: Runs once all scenarios pass, and may extract nothing. Integration doesn't
-    have to wait for it.
+[^1]: Runs once all scenarios pass, and may extract nothing.
 
 ### Pipeline review
 
@@ -59,6 +58,8 @@ pipeline can get design system, ARIA or animation skills after `compose-layout`.
   is a place to look at, not a rejection.
 - A closed pipeline is open for extension, closed for modification. Modifying it
   reopens it, which is a signal too.
+- Any change to the user interface runs the pipelines again from the beginning:
+  Specification, View, Core, and Integration if `gateway<I>` changes.
 - The final review checks the whole feature for architecture fit and
   generalization drift: duplicated units or logic that can be shared.
 
@@ -66,8 +67,8 @@ pipeline can get design system, ARIA or animation skills after `compose-layout`.
 | --- | --- | --- | --- | --- |
 | 1. Specification | Every rule in the story has at least one scenario | Steps mention buttons, endpoints or fields<br>A scenario covers something the story doesn't say | Story scenarios | New scenarios |
 | 2. View | The user interface matches the designs, checked on the previews (e.g. Storybook) of the changed components<br>The user interface, including its variants, is complete against the story scenarios | Views bind to anything other than the presenter and controller, or contain logic<br>Contracts contain unused values or backend names<br>A thick `presenter<I>` is left after the split<br>A preview needs a store or network | Markup, `presenter<I>`, `controller<I>` | Composing into other screens, other implementations of `presenter<I>` and `controller<I>` |
-| 3. Core | The story scenarios pass end to end through the closed user interface, with entities supplied through `gateway<I>` (feature completeness) | An architecture rule is broken<br>A closed part of an earlier pipeline was modified<br>A driver was added<br>A small feature changed many existing units (modular continuity)<br>`gateway<I>` has methods no use case calls<br>An extracted unit is a one-liner with a single caller | Entities, `gateway<I>` | Other implementations of `gateway<I>`, new presenters and use cases on the same entities |
-| 4. Integration | Integration tests pass for minimal, maximal and failed responses<br>`gateway<I>` and the entities trace to the API schema (e.g. OpenAPI), gaps are reported<br>The story scenarios still pass unchanged | A closed part of an earlier pipeline was modified<br>Backend types or raw errors get past the gateway<br>The declared backend contract differs from the schema<br>A cast or an ignored type error in the mapping | - | - |
+| 3. Core | The story scenarios pass end to end through the closed user interface, with entities supplied through `gateway<I>` (feature completeness) | An architecture rule is broken<br>A closed part of an earlier pipeline was modified<br>A driver was added<br>A small feature changed many existing units (modular continuity)<br>`gateway<I>` has methods no use case calls<br>An extracted unit is a one-liner with a single caller | All core units: entities, use cases, selectors, transactions, effects, presenters, controllers, and `gateway<I>` | Other implementations of `gateway<I>` |
+| 4. Integration | Integration tests pass for minimal, maximal and failed responses<br>`gateway<I>` and the entities trace to the API schema (e.g. OpenAPI), gaps are reported<br>The story scenarios still pass unchanged | A closed part of an earlier pipeline was modified<br>Backend types or raw errors get past the gateway<br>The declared backend contract differs from the schema<br>A cast or an ignored type error in the mapping | `gateway`, the declared backend contract, integration tests | - |
 | Final review | All pipelines are closed<br>All scenarios and integration tests pass | An architecture rule is broken anywhere in the feature<br>A pipeline was reopened<br>Duplicated units<br>Duplicated logic that can be shared | - | - |
 
 ### Human decisions
