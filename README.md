@@ -95,15 +95,15 @@ points the developer has chosen. Every agent relies on
 ```mermaid
 graph TD
 S["Story, design"] --> SC["1. Specification: scenarios"]
-SC --> A1{{"Approve/review point"}}
+SC --> A1{{"Approve/review point (optional)"}}
 A1 --> V["2. View"]
-V --> A2{{"Approve/review point"}}
+V --> A2{{"Approve/review point (optional)"}}
 A2 --> E["3. Core: entities and their composition roots"]
-E --> A3{{"Approve/review point"}}
+E --> A3{{"Approve/review point (optional)"}}
 A3 --> C["3. Core: presenter, controller, extraction"]
 C --> I["4. Integration"]
 API["API schema"] --> I
-I --> A4{{"Approve/review point"}}
+I --> A4{{"Approve/review point (optional)"}}
 A4 --> F["Final review"]
 
 classDef approval stroke-width:3px,stroke-dasharray:5 3
