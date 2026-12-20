@@ -31,20 +31,20 @@ review skill exists so far; the others are not written yet.
 
 The skills of each pipeline, in order:
 
-| Pipeline | Skill | What it does |
-| --- | --- | --- |
-| 1. Specification | `create-scenarios` | Turns the BDD story into scenarios |
-| 2. View | `compose-layout` | Turns the design into one big static component, following the top-down methodology |
-| 2. View | `create-view-contracts` | Extracts one `presenter<I>` and one `controller<I>` for the whole layout, wires the `When` and `Then` steps of the story scenarios |
-| 2. View | `split-view` | Splits the component and its contracts into smaller ones, based on the contracts and the layout |
-| 2. View | `create-preview` | Previews every state, per user interface and composed |
-| 3. Core | `create-entities` | Defines entities, their valid states and where each one lives, wires the `Given` steps |
-| 3. Core | `implement-presenter` | Builds the read path |
-| 3. Core | `implement-controller` | Builds the write path with the use case inlined, declares `gateway<I>` |
-| 3. Core | `extract-units` [^1] | Replaces inlined code with existing shared units where they fit, extracts and shares the rest where it has a reason, following the bottom-up methodology |
-| 4. Integration | `declare-backend-contract` | Declares the backend's data shapes, endpoints and errors in the app |
-| 4. Integration | `implement-gateway` | Maps the backend into `gateway<I>` and entities |
-| Final review | `clean-reactive-architecture-review` | Checks the whole feature for architecture fit |
+| Pipeline | Skill | Input | What it does |
+| --- | --- | --- | --- |
+| 1. Specification | `create-scenarios` | BDD story | Turns the BDD story into scenarios |
+| 2. View | `compose-layout` | Design | Turns the design into one big static component, following the top-down methodology |
+| 2. View | `create-view-contracts` | Static component, story scenarios | Extracts one `presenter<I>` and one `controller<I>` for the whole layout, wires the `When` and `Then` steps of the story scenarios |
+| 2. View | `split-view` | Component, `presenter<I>`, `controller<I>` | Splits the component and its contracts into smaller ones, based on the contracts and the layout |
+| 2. View | `create-preview` | Components and their contracts | Previews every state, per user interface and composed |
+| 3. Core | `create-entities` | Story scenarios, `presenter<I>`, `controller<I>` | Defines entities, their valid states and where each one lives, adds entity factories for the `Given` steps |
+| 3. Core | `implement-presenter` | Entities, `presenter<I>` | Builds the read path |
+| 3. Core | `implement-controller` | Entities, entity factories, `controller<I>`, story scenarios | Builds the write path with the use case inlined, declares `gateway<I>`, wires the `Given` steps to a test implementation of it |
+| 3. Core | `extract-units` [^1] | Working feature, existing shared units | Replaces inlined code with existing shared units where they fit, extracts and shares the rest where it has a reason, following the bottom-up methodology |
+| 4. Integration | `declare-backend-contract` | API schema | Declares the backend's data shapes, endpoints and errors in the app |
+| 4. Integration | `implement-gateway` | Backend contract, `gateway<I>`, entities | Maps the backend into `gateway<I>` and entities |
+| Final review | `clean-reactive-architecture-review` | The whole feature | Checks the whole feature for architecture fit |
 
 A project can extend a pipeline with the skills it needs. For example, the View
 pipeline can get design system, ARIA or animation skills after `compose-layout`.
