@@ -48,6 +48,10 @@ The skills of each pipeline, in order:
 A project can extend a pipeline with the skills it needs. For example, the View
 pipeline can get design system, ARIA or animation skills after `compose-layout`.
 
+No API contract has to be negotiated with the backend upfront: View and Core are
+built from the scenarios and the design alone. The backend has to supply enough
+data to fill the entities; Integration reports anything missing as a gap.
+
 [^1]: Runs once all scenarios pass, and may extract nothing.
 
 ### Pipeline review
