@@ -24,7 +24,7 @@ The review is read-only. Don't run code or tests, and don't change files.
 ## Report only these
 
 - code that can't be attributed to exactly one unit, or that serves two
-- a dependency that isn't on the allowed list, including the same-kind rules
+- a dependency that isn't in the dependency diagram, including the same-kind rule
 - a `<I>` contract that isn't owned by its consumer
 - anything other than plain data crossing a boundary
 - a unit on both the read and the write path, a presenter with side effects,
