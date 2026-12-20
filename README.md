@@ -18,8 +18,7 @@ framework- and language-agnostic.
 
 A feature is built by four pipelines, run in order, and ends with a final review.
 In a pipeline, each skill takes the result of the previous one and adds to it.
-Every skill relies on `clean-reactive-architecture` for the rules. Only the final
-review skill exists so far; the others are not written yet.
+Every skill relies on `clean-reactive-architecture` for the rules.
 
 | Pipeline | Input | Output |
 | --- | --- | --- |
