@@ -71,15 +71,16 @@ pipeline can get design system, ARIA or animation skills after `compose-layout`.
 | 4. Integration | Integration tests pass for minimal, maximal and failed responses<br>`gateway<I>` and the entities trace to the API schema (e.g. OpenAPI), gaps are reported<br>The story scenarios still pass unchanged | A closed part of an earlier pipeline was modified<br>Backend types or raw errors get past the gateway<br>The declared backend contract differs from the schema<br>A cast or an ignored type error in the mapping | `gateway`, the declared backend contract, integration tests | - |
 | Final review | All pipelines are closed<br>All scenarios and integration tests pass | An architecture rule is broken anywhere in the feature<br>A pipeline was reopened<br>Duplicated units<br>Duplicated logic that can be shared | - | - |
 
-### Human decisions
+### Approval points
 
-Two things need a human, because a mistake in them passes every other check:
+The developer decides which of these to approve by hand:
 
-1. **Scenarios** - everything else is measured against them. Approved before the
-   view pipeline starts.
-2. **Entities and their placement** - the costliest mistake that tests don't
-   show. Approved right after `create-entities`, before the presenter and the
-   controller are built.
+| Pipeline | After | What to approve/review | Why |
+| --- | --- | --- | --- |
+| 1. Specification | `create-scenarios` | Scenarios | Everything else is measured against them |
+| 2. View | The whole pipeline | Previews against the design (visual review) | Tests don't show how it looks |
+| 3. Core | `create-entities` | Entities and their composition roots | The costliest mistake that tests don't show |
+| 4. Integration | `implement-gateway` | Mapping of backend data to entities | Swapped fields of the same type pass the type checks |
 
 Besides these, the process stops for a human only when it's stuck.
 
@@ -87,20 +88,25 @@ Besides these, the process stops for a human only when it's stuck.
 
 Planned, not written yet. One skill, `build-feature`, runs the pipelines in
 order. It starts a worker agent for each pipeline and a separate reviewer agent
-before the pipeline closes, and asks the human to approve the scenarios and the
-entities. Every agent relies on `clean-reactive-architecture`.
+before the pipeline closes, and waits at the approval points the developer has
+chosen. Every agent relies on `clean-reactive-architecture`.
 
 ```mermaid
 graph TD
 S["Story, design"] --> SC["1. Specification: scenarios"]
-SC --> H1{{"Human approves scenarios"}}
-H1 --> V["2. View"]
-V --> E["3. Core: entities and their placement"]
-E --> H2{{"Human approves entities"}}
-H2 --> C["3. Core: presenter, controller, extraction"]
+SC --> A1{{"Approve/review point"}}
+A1 --> V["2. View"]
+V --> A2{{"Approve/review point"}}
+A2 --> E["3. Core: entities and their composition roots"]
+E --> A3{{"Approve/review point"}}
+A3 --> C["3. Core: presenter, controller, extraction"]
 C --> I["4. Integration"]
-A["API schema"] --> I
-I --> F["Final review"]
+API["API schema"] --> I
+I --> A4{{"Approve/review point"}}
+A4 --> F["Final review"]
+
+classDef approval stroke-width:3px,stroke-dasharray:5 3
+class A1,A2,A3,A4 approval
 ```
 
 Agents don't share conversations: each one gets only the input of its pipeline
