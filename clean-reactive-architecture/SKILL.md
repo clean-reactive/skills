@@ -17,11 +17,10 @@ The architecture is a set of **units**, each with one responsibility, and the
 dependencies allowed between them. A dependency that isn't in the diagram below
 isn't allowed.
 
-Units are runtime responsibilities, not files or folders. A unit keeps its
-responsibility even when its code is inlined in another function or class. Map
-each unit onto whatever the stack offers (component, hook, class, function,
-store, provider) and judge the result by responsibilities and dependencies, not
-by naming or folder layout.
+Units are runtime responsibilities, not files or folders. Map each unit onto
+whatever the stack offers (component, hook, class, function, store, provider)
+and judge the result by responsibilities and dependencies, not by naming or
+folder layout.
 
 ## Units
 
@@ -193,14 +192,9 @@ OrdersScreen                                     composition root
   dependencies stay the same. An inline event handler is a controller, so it
   still may not read presenter values.
 - One function may hold several inlined units; each line still belongs to one
-  unit and follows that unit's dependencies. A handler with no input to convert
-  is a pass-through controller around an inlined use case.
-- A gateway call written directly in a handler is fine: the effect and the
-  gateway are inlined too.
-- `<I>` contracts may stay implicit: the shape of the values and callbacks the
-  user interface uses is `presenter<I>` and `controller<I>`.
-- A unit that only forwards one call and has a single caller has no
-  responsibility of its own. It belongs inlined in its caller.
+  unit and follows that unit's dependencies.
+- A handler with no input to convert is a pass-through controller around an
+  inlined use case.
 
 ## Related shapes
 
