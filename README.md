@@ -84,12 +84,13 @@ The developer decides which of these to approve by hand:
 
 Besides these, the process stops for a human only when it's stuck.
 
-## Process automation
+## Software factory (TBA)
 
-Planned, not written yet. One skill, `build-feature`, runs the pipelines in
-order. It starts a worker agent for each pipeline and a separate reviewer agent
-before the pipeline closes, and waits at the approval points the developer has
-chosen. Every agent relies on `clean-reactive-architecture`.
+The factory runs the development process with agents. One skill, `build-feature`,
+runs the pipelines in order. It starts a worker agent for each pipeline and a
+separate reviewer agent before the pipeline closes, and waits at the approval
+points the developer has chosen. Every agent relies on
+`clean-reactive-architecture`.
 
 ```mermaid
 graph TD
