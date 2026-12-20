@@ -21,6 +21,16 @@ In a pipeline, each skill takes the result of the previous one and adds to it.
 Every skill relies on `clean-reactive-architecture` for the rules. Only the final
 review skill exists so far; the others are not written yet.
 
+| Pipeline | Input | Output |
+| --- | --- | --- |
+| 1. Specification | BDD story | Story scenarios |
+| 2. View | Story scenarios, design | Markup, `presenter<I>`, `controller<I>`, previews |
+| 3. Core | Story scenarios, markup, `presenter<I>`, `controller<I>` | Working feature, entities, `gateway<I>` |
+| 4. Integration | Story scenarios, entities, `gateway<I>`, API schema | `gateway` connected to the backend, integration tests |
+| Final review | The whole feature | Verdict and findings |
+
+The skills of each pipeline, in order:
+
 | Pipeline | Skill | What it does |
 | --- | --- | --- |
 | 1. Specification | `create-scenarios` | Turns the BDD story into scenarios |
@@ -91,15 +101,8 @@ A["API schema"] --> I
 I --> F["Final review"]
 ```
 
-Agents don't share conversations, only results. Each worker builds on what the
-earlier pipelines closed:
-
-| Worker | Receives | Skills, in order | Hands over |
-| --- | --- | --- | --- |
-| Specification | Story | `create-scenarios` | Story scenarios |
-| View | Story scenarios, design | `compose-layout`, `create-view-contracts`, `split-view`, `create-preview` | Markup, `presenter<I>`, `controller<I>`, previews |
-| Core | Story scenarios, view | `create-entities`, `implement-presenter`, `implement-controller`, `extract-units` | Working feature, entities, `gateway<I>` |
-| Integration | Entities, `gateway<I>`, API schema | `declare-backend-contract`, `implement-gateway` | Gateway connected to the backend |
+Agents don't share conversations: each one gets only the input of its pipeline
+and hands over the output.
 
 ## Install
 
