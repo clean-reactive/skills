@@ -54,6 +54,7 @@ On their own these aren't findings:
   an inlined use case may call transactions, effects and entities
 - missing units the feature doesn't need
 - implicit `<I>` contracts
+- a presenter reading from a repository that loads on read
 - units built on framework or library primitives
 
 Team conventions don't override the skill. If code deviates because of a
